@@ -1,0 +1,6 @@
+{
+  "name": "Kotak Silang",
+  "description": "Permainan multiplayer lokal seru: satu mencari angka acak, lawan menggambar tanda X di kotaknya secepat mungkin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,67 @@
+{
+  "entities": {
+    "PlayerState": {
+      "title": "PlayerState",
+      "description": "State of a player including their selected board and cross sheet status",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "grid": { "type": "array" }
+      },
+      "required": ["name", "grid"]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Room representing a real-time multiplayer board match session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "gridSize": { "type": "integer" },
+        "shuffleEveryRound": { "type": "boolean" },
+        "targetRule": { "type": "string" },
+        "roundNumber": { "type": "integer" },
+        "activeHunter": { "type": "string" },
+        "internalState": { "type": "string" },
+        "boardNumbers": { "type": "array" },
+        "usedNumbers": { "type": "array" },
+        "targetNumber": { "type": "string" },
+        "secondsElapsed": { "type": "number" },
+        "wrongClicksCount": { "type": "integer" },
+        "p1MarkedThisRound": { "type": "integer" },
+        "p2MarkedThisRound": { "type": "integer" },
+        "winnerName": { "type": "string" },
+        "p1State": { "type": "object", "$ref": "PlayerState" },
+        "p2State": { "type": "object", "$ref": "PlayerState" },
+        "playersCount": { "type": "integer" },
+        "p1Active": { "type": "boolean" },
+        "p2Active": { "type": "boolean" },
+        "recentAction": { "type": "string" }
+      }
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Leaderboard statistics for a player",
+      "type": "object",
+      "properties": {
+        "playerName": { "type": "string" },
+        "winsCount": { "type": "integer" },
+        "gamesPlayed": { "type": "integer" },
+        "fastestTime": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["playerName", "winsCount", "gamesPlayed", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/rooms/{roomId}": {
+      "schema": "GameRoom",
+      "description": "Active real-time game rooms shared between opposite players"
+    },
+    "/leaderboard/{playerName}": {
+      "schema": "LeaderboardEntry",
+      "description": "Global leaderboard rankings for individual players"
+    }
+  }
+}

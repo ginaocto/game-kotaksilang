@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128;
+    }
+
+    function incoming(request) {
+      return request.resource.data;
+    }
+
+    function isValidLeaderboard(data) {
+      return data.keys().hasAll(['playerName', 'winsCount', 'gamesPlayed', 'updatedAt'])
+        && data.playerName is string
+        && data.playerName.size() <= 64
+        && data.winsCount is int
+        && data.winsCount >= 0
+        && data.gamesPlayed is int
+        && data.gamesPlayed >= 0
+        && (data.fastestTime == null || data.fastestTime is number || data.fastestTime is float || data.fastestTime is int)
+        && data.updatedAt is string;
+    }
+
+    // 2. Game rooms collection
+    match /rooms/{roomId} {
+      allow get: if isValidId(roomId);
+      allow create: if isValidId(roomId) 
+        && incoming(request).gridSize is int 
+        && incoming(request).gridSize >= 4 
+        && incoming(request).gridSize <= 8;
+      allow update: if isValidId(roomId);
+      allow delete: if false;
+    }
+
+    // 3. Leaderboard collection
+    match /leaderboard/{playerName} {
+      allow read, list: if true;
+      allow create, update: if isValidLeaderboard(incoming(request));
+    }
+  }
+}
